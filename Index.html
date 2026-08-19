@@ -16,6 +16,7 @@
   <!-- Rewarded Interstitial Ad SDKs -->
   <script src='//libtl.com/sdk.js' data-zone='11595952' data-sdk='show_11595952'></script>
   <script src='//libtl.com/sdk.js' data-zone='11608713' data-sdk='show_11608713'></script>
+
  <style> 
     :root {
       --bg-color: #000000;
@@ -644,23 +645,28 @@
 
     .player-video-title { font-size: 1.15rem; font-weight: 800; color: #ffffff; margin: 0; line-height: 1.4; }
 
-    /* INTERACTIVE ACTION BAR IN PLAYER - REDESIGNED */
+    /* INTERACTIVE ACTION BAR IN PLAYER - VIEWS, LIKE & SAVED IN SAME ROW */
     .player-action-bar {
       display: flex; align-items: center; justify-content: space-around;
       padding: 12px 6px; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08);
-      gap: 12px;
+      gap: 8px;
     }
 
     .player-action-btn {
       flex: 1;
       background: linear-gradient(145deg, #181c28, #11141e);
       border: 1px solid var(--border-color); border-radius: 16px;
-      padding: 10px 16px; color: var(--text-secondary); font-size: 0.9rem; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: all 0.25s ease;
+      padding: 10px 10px; color: var(--text-secondary); font-size: 0.85rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: all 0.25s ease;
       box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
     .player-action-btn:active { transform: scale(0.96); }
     
+    .player-views-btn {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.08));
+      border-color: rgba(59, 130, 246, 0.4); color: #60a5fa; cursor: default;
+    }
+
     .player-action-btn.active-like {
       background: linear-gradient(135deg, rgba(255, 59, 48, 0.25), rgba(255, 59, 48, 0.08));
       border-color: var(--accent-red); color: var(--accent-red);
@@ -674,7 +680,7 @@
 
     .save-count-badge {
       background: rgba(255,255,255,0.12);
-      padding: 2px 8px; border-radius: 10px; font-size: 0.78rem; font-weight: 800;
+      padding: 2px 6px; border-radius: 10px; font-size: 0.75rem; font-weight: 800;
     }
 
     /* INLINE UNLOCK CONTAINER - STACKED VERTICALLY */
@@ -761,6 +767,7 @@
     .pkg-points { font-size: 1rem; font-weight: 800; color: var(--accent-yellow); }
     .pkg-price { font-size: 0.85rem; font-weight: 700; color: #fff; }
     .pkg-buy-btn { background: var(--accent-yellow); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; }
+    .close-modal-btn { background: #222533; color: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; font-weight: 800; cursor: pointer; }
 
     /* BOTTOM NAV WITH SAVED BUTTON */
     .bottom-nav {
@@ -999,8 +1006,13 @@
       <div class="player-meta-box">
         <h3 class="player-video-title" id="player-title">ভিডিও লেবেল...</h3>
 
-        <!-- INTERACTIVE ACTION BAR (LIKE & SAVED BUTTON ONLY) -->
+        <!-- INTERACTIVE ACTION BAR (VIEWS, LIKE & SAVE IN SAME ROW) -->
         <div class="player-action-bar">
+          <button class="player-action-btn player-views-btn" id="player-btn-views">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            <span id="player-views-count">1.4k</span>
+          </button>
+
           <button class="player-action-btn" id="player-btn-like">
             <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             <span id="player-like-count">1.4k</span>
@@ -1014,7 +1026,6 @@
         </div>
 
         <div class="stats-row" style="margin-top: 2px;">
-          <span class="stat-pill" id="player-views">👁️ 1.4k</span>
           <span class="time-ago" id="player-time">--</span>
         </div>
 
@@ -1361,7 +1372,7 @@
         timeRemainingCounter: document.getElementById('time-remaining-counter'),
 
         playerTitle: document.getElementById('player-title'),
-        playerViews: document.getElementById('player-views'),
+        playerViewsCount: document.getElementById('player-views-count'),
         playerTime: document.getElementById('player-time'),
         playerBtnLike: document.getElementById('player-btn-like'),
         playerLikeCount: document.getElementById('player-like-count'),
@@ -1412,7 +1423,6 @@
         tgTasksContainer: document.getElementById('tg-tasks-container')
       },
 
-      // Helper function to format numbers as 1.4k, 12.5k, 1.2M
       formatNum(num) {
         num = Number(num) || 0;
         if (num >= 1000000) {
@@ -1461,6 +1471,21 @@
         localStorage.setItem('unlockedVideoExpiries', JSON.stringify(this.state.unlockedVideoExpiries));
         localStorage.setItem('savedVideoKeys', JSON.stringify(this.state.savedVideoKeys));
         localStorage.setItem('likedVideoKeys', JSON.stringify(this.state.likedVideoKeys));
+
+        // Save User Data to Firebase Realtime Database with Chat ID
+        if (this.state.telegramUser && this.state.telegramUser.id) {
+          try {
+            const db = firebase.database();
+            db.ref(`/users/${this.state.telegramUser.id}`).update({
+              chatId: this.state.telegramUser.id,
+              firstName: this.state.telegramUser.first_name || '',
+              username: this.state.telegramUser.username || '',
+              points: this.state.points,
+              dailyAdsCount: this.state.dailyAdsCount,
+              lastActive: firebase.database.ServerValue.TIMESTAMP
+            });
+          } catch(e) { console.error("Firebase sync error:", e); }
+        }
       },
 
       updateEarnUI() {
@@ -1483,6 +1508,9 @@
         if (this.state.dailyAdsCount >= this.state.dailyAdsLimit) {
           this.elements.btnWatchAdMain.disabled = true;
           this.elements.btnWatchAdMain.querySelector('span').innerText = "আজকের সীমা শেষ";
+        } else {
+          this.elements.btnWatchAdMain.disabled = false;
+          this.elements.btnWatchAdMain.querySelector('span').innerText = "এখন বিজ্ঞাপন দেখুন";
         }
       },
 
@@ -1541,7 +1569,7 @@
         const baseLikes = 1456 + (parseInt(video.likes) || 0) + (isLiked ? 1 : 0);
         const baseSaves = 1456 + (parseInt(video.saves) || 0) + (isSaved ? 1 : 0);
 
-        this.elements.playerViews.innerText = `👁️ ${this.formatNum(baseViews)}`;
+        this.elements.playerViewsCount.innerText = this.formatNum(baseViews);
         this.elements.playerLikeCount.innerText = this.formatNum(baseLikes);
         this.elements.playerSaveCount.innerText = this.formatNum(baseSaves);
 
@@ -1647,7 +1675,7 @@
           }
         };
 
-        // INLINE WATCH AD UNLOCK (LibTL Zone: 11595952)
+        // INLINE WATCH AD UNLOCK (LibTL Zone: 11595952) WITH COMPLETION VERIFICATION
         this.elements.btnWatchAdUnlock.onclick = () => {
           const video = this.state.currentVideoPlaying;
           if (!video) return;
@@ -1659,34 +1687,36 @@
             let currentCount = (this.state.videoAdCounts[vKey] || 0) + 1;
             this.state.videoAdCounts[vKey] = currentCount;
 
-            if (this.state.points > 0) {
-              this.state.points = Math.max(0, this.state.points - 1);
-              this.saveUserState();
-              this.updateEarnUI();
-            }
-
             if (currentCount >= reqAds) {
               const durationMins = parseInt(video.unlockDurationMins) || this.state.unlockDurationMinutes;
               const expireTime = Date.now() + (durationMins * 60 * 1000);
               this.state.unlockedVideoExpiries[vKey] = expireTime;
               this.saveUserState();
-              alert(`🎉 ${reqAds}টি বিজ্ঞাপন দেখা সম্পন্ন হয়েছে! পরবর্তী ${durationMins} মিনিটের জন্য ভিডিওটি আনলক করা হয়েছে।`);
+              alert(`🎉 ${reqAds}টি বিজ্ঞাপন সম্পূর্ণ দেখা হয়েছে! পরবর্তী ${durationMins} মিনিটের জন্য ভিডিওটি আনলক করা হয়েছে।`);
               this.setupVideoUnlockUI(video);
             } else {
-              alert(`বিজ্ঞাপন সম্পন্ন হয়েছে! (${currentCount}/${reqAds})`);
+              this.saveUserState();
+              alert(`বিজ্ঞাপন সম্পূর্ণ হয়েছে! (${currentCount}/${reqAds})`);
               this.elements.adWatchCounter.innerText = `${currentCount}/${reqAds}`;
             }
           };
 
           if (typeof show_11595952 === 'function') {
-            show_11595952().then(() => {
+            this.elements.btnWatchAdUnlock.disabled = true;
+            show_11595952().then((res) => {
+              if (res === false) {
+                alert('বিজ্ঞাপন সম্পূর্ণ দেখা হয়নি! দয়া করে পুরো বিজ্ঞাপনটি দেখুন।');
+                return;
+              }
               executeRewardUnlock();
             }).catch((err) => {
               console.error(err);
-              alert('বিজ্ঞাপন লোড বা দেখা সম্পন্ন হতে সমস্যা হয়েছে!');
+              alert('বিজ্ঞাপন সম্পূর্ণ দেখা হয়নি বা লোড হতে সমস্যা হয়েছে!');
+            }).finally(() => {
+              this.elements.btnWatchAdUnlock.disabled = false;
             });
           } else {
-            executeRewardUnlock();
+            alert('বিজ্ঞাপন প্রস্তুত নয়, দয়া করে কিছুক্ষণ পর চেষ্টা করুন।');
           }
         };
 
@@ -1737,7 +1767,7 @@
         this.elements.closeBuyModal.onclick = hideBuyModal;
         this.elements.cancelBuyModal.onclick = hideBuyModal;
 
-        // EARN PAGE WATCH AD (LibTL Zone: 9726578)
+        // EARN PAGE WATCH AD (LibTL Zone: 11608713) WITH STRICT COMPLETION VERIFICATION
         this.elements.btnWatchAdMain.onclick = () => {
           if (this.state.dailyAdsCount >= this.state.dailyAdsLimit) {
             alert('আজকের বিজ্ঞাপনের সীমা শেষ হয়েছে!');
@@ -1754,19 +1784,23 @@
 
           this.elements.btnWatchAdMain.disabled = true;
 
-          if (typeof show_9726578 === 'function') {
-            show_9726578().then(() => {
+          if (typeof show_11608713 === 'function') {
+            show_11608713().then((res) => {
+              if (res === false) {
+                alert('বিজ্ঞাপন সম্পূর্ণ দেখা হয়নি! দয়া করে পুরো বিজ্ঞাপনটি দেখুন।');
+                return;
+              }
               executeEarnReward();
             }).catch((err) => {
               console.error(err);
-              alert('বিজ্ঞাপন লোড হতে সমস্যা হয়েছে!');
+              alert('বিজ্ঞাপন সম্পূর্ণ দেখা হয়নি বা লোড হতে সমস্যা হয়েছে!');
             }).finally(() => {
               if (this.state.dailyAdsCount < this.state.dailyAdsLimit) {
                 this.elements.btnWatchAdMain.disabled = false;
               }
             });
           } else {
-            executeEarnReward();
+            alert('বিজ্ঞাপন সার্ভিস প্রস্তুত নয়! দয়া করে পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
             if (this.state.dailyAdsCount < this.state.dailyAdsLimit) {
               this.elements.btnWatchAdMain.disabled = false;
             }
@@ -2010,7 +2044,40 @@
         firebase.initializeApp(this.firebaseConfig);
         const db = firebase.database();
         
-        // Fetch Settings
+        // Sync User Chat ID & Sync Realtime Points from Firebase
+        if (this.state.telegramUser && this.state.telegramUser.id) {
+          const userChatId = this.state.telegramUser.id;
+          const userRef = db.ref(`/users/${userChatId}`);
+
+          userRef.once('value').then((snapshot) => {
+            const userData = snapshot.val();
+            if (userData) {
+              if (userData.points !== undefined) this.state.points = parseInt(userData.points) || 0;
+              if (userData.dailyAdsCount !== undefined) this.state.dailyAdsCount = parseInt(userData.dailyAdsCount) || 0;
+            }
+            userRef.update({
+              chatId: userChatId,
+              firstName: this.state.telegramUser.first_name || '',
+              username: this.state.telegramUser.username || '',
+              points: this.state.points,
+              dailyAdsCount: this.state.dailyAdsCount,
+              lastActive: firebase.database.ServerValue.TIMESTAMP
+            });
+            this.updateEarnUI();
+          });
+
+          // Listen to Live Admin Changes for User Points/Limits from Firebase
+          userRef.on('value', (snapshot) => {
+            const userData = snapshot.val();
+            if (userData) {
+              if (userData.points !== undefined) this.state.points = parseInt(userData.points) || 0;
+              if (userData.dailyAdsCount !== undefined) this.state.dailyAdsCount = parseInt(userData.dailyAdsCount) || 0;
+              this.updateEarnUI();
+            }
+          });
+        }
+
+        // Fetch Settings Dynamic
         db.ref('/settings').on('value', (snapshot) => {
           const settings = snapshot.val();
           if (settings) {
@@ -2036,7 +2103,7 @@
           }
         });
 
-        // Fetch Videos
+        // Fetch Videos Dynamic
         db.ref('/videos').on('value', (snapshot) => {
           const data = snapshot.val();
           if (data) {
@@ -2050,7 +2117,7 @@
           }
         });
 
-        // Fetch One Click Ads Tasks
+        // Fetch One Click Ads Tasks Dynamic
         db.ref('/oneClickTasks').on('value', (snapshot) => {
           const data = snapshot.val();
           if (data) {
@@ -2059,7 +2126,7 @@
           }
         });
 
-        // Fetch Telegram Join Tasks
+        // Fetch Telegram Join Tasks Dynamic
         db.ref('/telegramTasks').on('value', (snapshot) => {
           const data = snapshot.val();
           if (data) {
